@@ -21,7 +21,7 @@ This section tells you how to store, access, and rotate the credentials that the
 | Name | Location | Purpose | Permissions |
 | --- | --- | --- | --- |
 | `SONAR_TOKEN` | OpenRAE organization secret | Runs the SonarCloud analysis | Needs Execute Analysis on `OpenRAE_raeshield` |
-| `GROUND_CONTROL_READ_TOKEN` | OpenRAE organization secret | Downloads the Ground Control release that finishes a merged delivery | Needs read access to `autarchy-ai/Ground-Control` |
+| `GROUND_CONTROL_READ_TOKEN` | Repository secret | Downloads the Ground Control release that finishes a merged delivery | Needs read access to `autarchy-ai/Ground-Control` |
 | `RELEASE_PLEASE_PRIVATE_KEY` | Repository secret | Private key of the `raeshield-release-please` GitHub App. release-please and the `secret-scanning-alerts` check use it. | See the next table |
 | `RELEASE_PLEASE_CLIENT_ID` | Repository variable | Client ID of the same app. It is not secret. | None |
 
@@ -40,12 +40,13 @@ Each workflow asks the app only for the permissions that it needs.
 
 Store credentials only in GitHub Actions secrets. Do not put a credential in a file, an issue, or a log.
 
-An organization owner stores the organization secrets in the [organization settings](https://github.com/organizations/OpenRAE/settings/secrets/actions).
-Other OpenRAE repositories also use these secrets.
+An organization owner stores `SONAR_TOKEN` in the [organization settings](https://github.com/organizations/OpenRAE/settings/secrets/actions).
+Other OpenRAE repositories also use this secret.
 
-Store the client ID in the repository. The command asks for the value:
+Store these values in the repository. The commands ask for the value:
 
 ```shell
+gh secret set GROUND_CONTROL_READ_TOKEN --repo OpenRAE/raeshield
 gh variable set RELEASE_PLEASE_CLIENT_ID --repo OpenRAE/raeshield
 ```
 

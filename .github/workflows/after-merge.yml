@@ -43,15 +43,17 @@ jobs:
       - name: Close each linked issue and remove its in-progress label
         # GitHub closes linked issues only for merges into the default branch, main.
         if: github.ref == 'refs/heads/dev'
+        env:
+          QUERY: |
+            query($owner: String!, $name: String!, $number: Int!) {
+              repository(owner: $owner, name: $name) { pullRequest(number: $number) {
+                closingIssuesReferences(first: 100) { nodes { number repository { nameWithOwner } } } } } }
         run: |
           set -euo pipefail
           # GitHub knows the links that a person adds in the web interface. It does not read
           # the closing keywords of a pull request into dev.
           linked="$(gh api graphql -F owner="${REPOSITORY%/*}" -F name="${REPOSITORY#*/}" \
-            -F number="$(jq .number "$RUNNER_TEMP/pull-request.json")" -f query='
-              query($owner: String!, $name: String!, $number: Int!) {
-                repository(owner: $owner, name: $name) { pullRequest(number: $number) {
-                  closingIssuesReferences(first: 100) { nodes { number repository { nameWithOwner } } } } } }' \
+            -F number="$(jq .number "$RUNNER_TEMP/pull-request.json")" -f query="$QUERY" \
             | jq -r --arg repo "$REPOSITORY" '.data.repository.pullRequest.closingIssuesReferences.nodes[]
                 | select(.repository.nameWithOwner == $repo) | .number')"
           # The body is untrusted text. Only issue numbers leave jq.
