@@ -37,8 +37,7 @@ If the problem affects raeshield, also report it here.
 
 ## Response
 
-The project has no response-time commitment.
-The maintainer reviews reports when time permits.
+The maintainer sends an initial response within 14 days of a report.
 Do not publish exploit details before the maintainer can assess the report and prepare a fix.
 
 ## Disclosure of fixes

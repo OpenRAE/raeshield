@@ -20,7 +20,8 @@ This section tells you how to store, access, and rotate the credentials that the
 
 | Name | Location | Purpose | Permissions |
 | --- | --- | --- | --- |
-| `SONAR_TOKEN` | Repository secret | SonarCloud scoped organization token `raeshield-ci` | Execute analysis on the `OpenRAE_raeshield` project only |
+| `SONAR_TOKEN` | OpenRAE organization secret | Runs the SonarCloud analysis | Needs Execute Analysis on `OpenRAE_raeshield` |
+| `GROUND_CONTROL_READ_TOKEN` | OpenRAE organization secret | Downloads the Ground Control release that finishes a merged delivery | Needs read access to `autarchy-ai/Ground-Control` |
 | `RELEASE_PLEASE_PRIVATE_KEY` | Repository secret | Private key of the `raeshield-release-please` GitHub App. release-please and the `secret-scanning-alerts` check use it. | See the next table |
 | `RELEASE_PLEASE_CLIENT_ID` | Repository variable | Client ID of the same app. It is not secret. | None |
 
@@ -38,10 +39,13 @@ Each workflow asks the app only for the permissions that it needs.
 ### Store a credential
 
 Store credentials only in GitHub Actions secrets. Do not put a credential in a file, an issue, or a log.
-The commands ask for the value, so the value does not go into the shell history:
+
+An organization owner stores the organization secrets in the [organization settings](https://github.com/organizations/OpenRAE/settings/secrets/actions).
+Other OpenRAE repositories also use these secrets.
+
+Store the client ID in the repository. The command asks for the value:
 
 ```shell
-gh secret set SONAR_TOKEN --repo OpenRAE/raeshield
 gh variable set RELEASE_PLEASE_CLIENT_ID --repo OpenRAE/raeshield
 ```
 
@@ -53,15 +57,15 @@ gh secret set RELEASE_PLEASE_PRIVATE_KEY --repo OpenRAE/raeshield < private-key.
 
 ### Access a credential
 
-GitHub does not show the value of a stored secret. Repository administrators can replace it.
+GitHub does not show the value of a stored secret. Repository administrators can replace a repository secret. Organization owners can replace an organization secret.
 Workflows from forks and from Dependabot cannot read the secrets.
 
 ### Rotate a credential
 
-`SONAR_TOKEN` expires on 2027-12-25. The app key does not expire.
+The app key does not expire.
 Rotate a credential before it expires. If a credential leaks, revoke it first.
 
 1. Create a new credential with the same permissions in SonarCloud or GitHub.
-2. Store the new value with the commands in this guide.
+2. Store the new value as this guide tells you.
 3. Run the workflow that uses the credential and make sure that it passes.
 4. Revoke the old credential.

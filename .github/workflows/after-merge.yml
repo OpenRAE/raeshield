@@ -83,9 +83,11 @@ jobs:
           number="$(jq -r .number "$RUNNER_TEMP/pull-request.json")"
           head="$(jq -r .head.sha "$RUNNER_TEMP/pull-request.json")"
           # A run from a fork has an empty pull_requests list.
+          # Phase E starts at the merge and must finish.
           runs="$(gh api --paginate "repos/$REPOSITORY/actions/runs?head_sha=$head&per_page=100" \
             | jq -r --argjson number "$number" '.workflow_runs[]
                 | select(.status != "completed" and (.event | startswith("pull_request")))
+                | select(.path | startswith(".github/workflows/ground-control-phase-e.yml") | not)
                 | select((.pull_requests | length) == 0 or any(.pull_requests[]; .number == $number))
                 | .id')"
           for run in $runs; do
