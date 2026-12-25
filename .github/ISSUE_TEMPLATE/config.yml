@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/OpenRAE/raeshield/security/advisories/new
+    about: Report a suspected vulnerability privately.
+  - name: Support guide
+    url: https://github.com/OpenRAE/raeshield/blob/main/SUPPORT.md
+    about: Choose the right route and include a small example.
