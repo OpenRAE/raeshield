@@ -1,0 +1,100 @@
+name: After Merge
+
+# Runs on the push that a merge makes, so it runs reviewed code from the target branch.
+# It also works for pull requests from forks, which get no write token on their own events.
+on:
+  push:
+    branches: [dev, main]
+
+permissions: {}
+
+jobs:
+  after-merge:
+    name: Close issues and cancel runs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+      issues: write
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: ${{ github.repository }}
+    steps:
+      - name: Find the merged pull request
+        env:
+          MERGE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # The API can need some seconds to connect the merge commit to its pull request.
+          for _ in 1 2 3 4 5 6; do
+            gh api "repos/$REPOSITORY/commits/$MERGE_SHA/pulls" \
+              | jq --arg sha "$MERGE_SHA" '[.[] | select(.merged_at != null and .merge_commit_sha == $sha)][0] // empty' \
+              > "$RUNNER_TEMP/pull-request.json"
+            if [ -s "$RUNNER_TEMP/pull-request.json" ]; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "No merged pull request has the merge commit $MERGE_SHA." >&2
+          exit 1
+
+      - name: Close each linked issue and remove its in-progress label
+        # GitHub closes linked issues only for merges into the default branch, main.
+        if: github.ref == 'refs/heads/dev'
+        run: |
+          set -euo pipefail
+          # GitHub knows the links that a person adds in the web interface. It does not read
+          # the closing keywords of a pull request into dev.
+          linked="$(gh api graphql -F owner="${REPOSITORY%/*}" -F name="${REPOSITORY#*/}" \
+            -F number="$(jq .number "$RUNNER_TEMP/pull-request.json")" -f query='
+              query($owner: String!, $name: String!, $number: Int!) {
+                repository(owner: $owner, name: $name) { pullRequest(number: $number) {
+                  closingIssuesReferences(first: 100) { nodes { number repository { nameWithOwner } } } } } }' \
+            | jq -r --arg repo "$REPOSITORY" '.data.repository.pullRequest.closingIssuesReferences.nodes[]
+                | select(.repository.nameWithOwner == $repo) | .number')"
+          # The body is untrusted text. Only issue numbers leave jq.
+          keywords="$(jq -r --arg repo "$REPOSITORY" '(.body // "") | gsub("<!--[\\s\\S]*?-->"; "")
+            | scan("\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?[ \\t]+(?:(?:" + $repo + ")?#|https://github\\.com/"
+                + $repo + "/issues/)([1-9][0-9]*)\\b"; "i") | .[0]' "$RUNNER_TEMP/pull-request.json")"
+          issues="$(printf '%s\n' "$linked" "$keywords" | sort -un)"
+          for issue in $issues; do
+            state="$(gh api "repos/$REPOSITORY/issues/$issue" --jq 'if .pull_request then "pull request" else .state end')"
+            if [ "$state" = "pull request" ]; then
+              echo "#$issue is a pull request."
+              continue
+            fi
+            if [ "$state" = "open" ]; then
+              gh api -X PATCH "repos/$REPOSITORY/issues/$issue" -f state=closed -f state_reason=completed --silent
+              echo "Closed issue #$issue."
+            fi
+            labels="$(gh api "repos/$REPOSITORY/issues/$issue/labels" --jq '.[].name')"
+            if grep -qx 'in-progress' <<<"$labels"; then
+              gh api -X DELETE "repos/$REPOSITORY/issues/$issue/labels/in-progress" --silent
+              echo "Removed the in-progress label from issue #$issue."
+            fi
+          done
+
+      - name: Cancel the pull request runs that are still in progress
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          number="$(jq -r .number "$RUNNER_TEMP/pull-request.json")"
+          head="$(jq -r .head.sha "$RUNNER_TEMP/pull-request.json")"
+          # A run from a fork has an empty pull_requests list.
+          runs="$(gh api --paginate "repos/$REPOSITORY/actions/runs?head_sha=$head&per_page=100" \
+            | jq -r --argjson number "$number" '.workflow_runs[]
+                | select(.status != "completed" and (.event | startswith("pull_request")))
+                | select((.pull_requests | length) == 0 or any(.pull_requests[]; .number == $number))
+                | .id')"
+          for run in $runs; do
+            if output="$(gh api -X POST "repos/$REPOSITORY/actions/runs/$run/cancel" 2>&1)"; then
+              echo "Cancelled run $run of PR #$number."
+            elif grep -q 'HTTP 409' <<<"$output"; then
+              echo "Run $run of PR #$number is already complete."
+            else
+              echo "$output" >&2
+              exit 1
+            fi
+          done

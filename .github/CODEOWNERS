@@ -1,0 +1,3 @@
+# The last pattern that matches a file decides its owner.
+*         @Brad-Edwards
+/.github/ @Brad-Edwards

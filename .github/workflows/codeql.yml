@@ -1,0 +1,65 @@
+name: CodeQL
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: codeql-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # The first change that adds Rust code also adds rust here and to the rulesets.
+        language: [actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}
+
+  # Required on main only. The code scanning rule of the main ruleset examines only the alerts
+  # that a pull request adds. This job also finds the alerts that were already open.
+  code-scanning-alerts:
+    needs: analyze
+    # A skipped required check passes, so this job also runs after a failed analysis.
+    if: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      security-events: read
+    steps:
+      - name: Require that no CodeQL alert is open
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          open="$(gh api "repos/$REPOSITORY/code-scanning/alerts?ref=$REF&tool_name=CodeQL&state=open&per_page=1" --jq length)"
+          if [ "$open" != "0" ]; then
+            echo "The pull request has open CodeQL alerts. Resolve them first." >&2
+            exit 1
+          fi

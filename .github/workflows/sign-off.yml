@@ -1,0 +1,40 @@
+name: Sign-off
+
+# Each commit in a pull request must have a Signed-off-by line.
+# CONTRIBUTING.md explains the sign-off.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: sign-off-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  sign-off:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # The default ref contains the pull request commits. The job runs no file from it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Require a sign-off on each commit
+        # HEAD is the commit that GitHub makes for the check, and HEAD^2 is the pull request.
+        # Commits that are already on dev or main are not new, so a promotion does not check
+        # them again.
+        run: |
+          set -euo pipefail
+          unsigned="$(git log --format=%H --extended-regexp --invert-grep \
+            --grep='^Signed-off-by: .+ <.+@.+>$' HEAD^2 --not refs/remotes/origin/dev refs/remotes/origin/main)"
+          if [ -n "$unsigned" ]; then
+            printf 'These commits have no Signed-off-by line:\n%s\n' "$unsigned" >&2
+            echo "CONTRIBUTING.md tells you how to sign off your commits." >&2
+            exit 1
+          fi

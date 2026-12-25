@@ -25,3 +25,5 @@ rustc-ice-*.txt
 
 # Dev notes
 notes
+.env
+/styles/DocTools/

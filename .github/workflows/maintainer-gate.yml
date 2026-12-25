@@ -1,0 +1,47 @@
+name: Maintainer Gate
+
+# A pull request merges only when the maintainer wrote it or approved it.
+# The job reads only the GitHub API and checks out no code.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions: {}
+
+concurrency:
+  group: maintainer-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  maintainer-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    steps:
+      # Event values reach the shell through the environment, never through expression
+      # text in the script.
+      - name: Require the maintainer as author or approver
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAINTAINER: Brad-Edwards
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          author="$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER" --jq '.user.login')"
+          if [ "$author" = "$MAINTAINER" ]; then
+            echo "PR #$PR_NUMBER is by $MAINTAINER."
+            exit 0
+          fi
+          # The latest review state decides. A later dismissal or change request undoes an approval.
+          state="$(gh api --paginate --slurp "repos/$REPOSITORY/pulls/$PR_NUMBER/reviews?per_page=100" \
+            | jq -r --arg who "$MAINTAINER" '[.[][] | select(.user.login == $who and .state != "COMMENTED")] | last | .state // "NONE"')"
+          if [ "$state" = "APPROVED" ]; then
+            echo "PR #$PR_NUMBER by $author is approved by $MAINTAINER."
+            exit 0
+          fi
+          echo "PR #$PR_NUMBER by $author needs approval from $MAINTAINER (latest review state: $state)." >&2
+          exit 1
