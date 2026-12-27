@@ -47,8 +47,8 @@ Keep the [documentation index](docs/index.md) current. Use relative links
 to Markdown files inside `docs/`. CI builds the site on pull requests.
 A push to `main` publishes the checked site to
 [GitHub Pages](https://openrae.github.io/raeshield/).
-Keep personas and user journeys in the repository. The site excludes
-those files in [the Pages configuration](docs/_config.yml).
+The [Pages configuration](docs/_config.yml) keeps personas, journeys and
+[scope](docs/architecture/scope.md) off the site.
 
 ## Build and test
 

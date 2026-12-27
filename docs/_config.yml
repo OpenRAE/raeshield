@@ -10,5 +10,6 @@ plugins:
 exclude:
   - architecture/personas.md
   - architecture/journeys.md
+  - architecture/scope.md
 optional_front_matter:
   remove_originals: true

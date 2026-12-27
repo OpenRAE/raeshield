@@ -41,14 +41,15 @@ AP-03, AP-04, AP-13
 
 ### Detect misuse across several actions (J04)
 
-A policy author and a security analyst review normal backup activity.
-They define when a series of deletions after a change to retention rules
-needs review. They compare a scheduled cleanup with a suspicious sequence.
+A policy author tests a new alert against a scheduled cleanup and a surge
+in deletions after a policy change. Only the second case triggers the alert.
+Both jobs finish.
 
-The analyst gets an alert for the sequence, with the events that triggered it.
-Allowed work continues. The author can adjust the rule after a false alarm.
+The author shares the rule across hosts, adjusts it after a false alarm
+and retires it when the job ends. The backup software stays at the same
+version. The analyst can still trace an old alert to the rule in use then.
 
-AP-05, AP-19
+AP-05, AP-09, AP-19, AP-28, AP-34
 
 ### Supply rules with a release (J05)
 
@@ -65,13 +66,15 @@ AP-06, AP-08, AP-33
 
 ### Decide whether to deploy (J06)
 
-A release engineer checks a proposed release on each target system.
-The engineer compares normal work with and without protection, including
-startup time, resource use and interaction with installed security tools.
+A release engineer sets limits for startup time, request delay, CPU use
+and memory use. The engineer runs the same workload with and without
+protection on each target system. Existing security tools stay active.
 
-The engineer releases the change only on systems that pass the required checks.
+The engineer checks that normal work succeeds, denied actions fail and
+each tool still performs its checks. A host that misses a limit or lacks
+a required control fails the release check.
 
-AP-27
+AP-08, AP-27, AP-35, AP-36
 
 ### Approve protection on a host (J07)
 
@@ -87,14 +90,15 @@ AP-06, AP-07, AP-16, AP-31
 
 ### Change a rule safely (J08)
 
-A policy author proposes a stricter rule for a critical service.
-The operator checks its effect on normal work. The administrator reviews
-the change against local rules and decides whether to apply it.
+A vendor update permits a support tool to stop a service.
+The organization reserves that right for operators. A local administrator
+asks for an exception.
 
-A conflict leaves the prior rules in force. After an approved change,
-the operator can identify the active rules and any pending restart.
+The administrator needs to see which rules conflict and who can resolve
+the conflict. The current rules stay in force until an authorized change
+passes review. The operator checks the result and any pending restart.
 
-AP-08, AP-09, AP-19, AP-28
+AP-08, AP-09, AP-14, AP-19, AP-28
 
 ### Apply a change across hosts (J09)
 
@@ -165,7 +169,7 @@ They check what leaves the host and exclude private application data.
 If either destination fails, local protection continues. The operator
 can tell which deliveries failed and check that delivery resumes.
 
-AP-23, AP-24
+AP-23, AP-24, AP-37
 
 ### Investigate a report (J15)
 
@@ -181,14 +185,14 @@ AP-15, AP-19, AP-20, AP-22
 
 ### Resolve a blocked task (J16)
 
-A user reports that a valid job failed. The operator finds the decision
-and identifies the affected rule. The approver grants a limited
-exception or declines it. The policy author corrects a faulty rule.
+A user reports a blocked job. The operator finds the rule that denied it.
+An approver grants an exception for that job until the end of the shift.
+The user retries the job. Other jobs stay subject to the rule.
 
-The user can retry the job. Any temporary access ends as agreed.
-No other application loses protection during diagnosis.
+The analyst checks who requested and approved the exception, when it
+took effect and when it ended. The policy author tests a correction.
 
-AP-09, AP-14, AP-18
+AP-09, AP-14, AP-15, AP-18, AP-19
 
 ### Recover from a fault (J17)
 
@@ -204,13 +208,25 @@ AP-20, AP-26, AP-30
 ### Respond to an unsafe service (J18)
 
 An analyst confirms that a service is corrupting records.
-The operator stops the affected work and preserves the records for review.
-A second service on the host continues to run.
+The operator stops writes to the affected data and preserves the records.
+An unrelated service keeps running.
 
-After repair, the operator verifies the approved release and starts it again.
-The analyst checks who stopped and restored the service.
+After repair, the operator checks the approved release and restores write
+access. The analyst verifies who intervened and what changed.
 
-AP-11, AP-19, AP-25
+AP-19, AP-20, AP-25
+
+### Limit access to records (J23)
+
+An analyst needs to investigate a denial involving a private document.
+The owner permits collection of the decision and rule, excludes the
+document contents and limits review to the incident team.
+
+The analyst can investigate without reading the document. An unrelated
+user cannot read the case. The host discards the record when its approved
+retention period ends.
+
+AP-19, AP-37
 
 ## Maintain and remove
 
@@ -227,23 +243,35 @@ AP-19, AP-29, AP-30, AP-33
 
 ### Maintain host protection (J20)
 
-A host administrator updates the protection software independently of
-application releases. The administrator checks the result for each application.
-Permission to update one application gives no right to perform this update.
+An application updater asks to stop host protection and clear its history.
+The administrator needs both requests denied, even during an approved
+application update.
 
-If the update fails, the administrator restores protection offline.
-The operator checks for any interruption in protection.
+The administrator can update host protection separately, check the result
+for each application and restore protection offline if the update fails.
 
-AP-17, AP-26, AP-31
+AP-17, AP-19, AP-26, AP-31
 
 ### Retire an application or host (J21)
 
-A host administrator selects the records to keep and removes one application
-while offline. A replacement product gains none of the old product's rights.
+A host administrator checks which records the retention rules protect
+and removes one application while offline. A replacement product gains
+none of the old product's rights.
 
 On retirement of the host, the owner can remove the protection software
 offline after accounting for the remaining applications and records.
 
-AP-29, AP-31, AP-32
+AP-29, AP-31, AP-32, AP-37
 
-[Documentation](../index.md)
+### Withdraw trust in a release (J22)
+
+A developer learns that a plugin release is unsafe. The host owner
+withdraws approval for that release. The operator identifies affected
+services, stops them and restores an approved version.
+
+A copy under a different name has no right to run in the protected role.
+Other approved plugins from the same publisher keep working.
+
+AP-06, AP-10, AP-25, AP-28, AP-30
+
+[Scope](scope.md) · [Documentation](../index.md)

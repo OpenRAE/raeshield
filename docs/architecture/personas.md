@@ -5,8 +5,8 @@ One person can fill several roles. Each role has a different decision to make.
 | Persona | Responsibility | Decision |
 | --- | --- | --- |
 | Application developer | Define safe use of the application. | Which actions depend on facts only the application knows? |
-| Policy author | Define rules for software in use. | Which actions need a block, an alert or separate approval? |
-| Host owner | Set the limits of local authority. | Who may approve protection or grant exceptions on this host? |
+| Policy author | Define rules for software in use. | Which actions should we block, flag for review or allow with approval? |
+| Host owner | Set the limits of local authority. | Who can change the rules, grant exceptions or read the records? |
 | Host administrator | Apply and maintain protection on a device. | Which rules can take effect here without disrupting other applications? |
 | Release engineer | Ship and maintain software across hosts. | Can this change go live, and how can I undo it? |
 | Application user | Complete an authorized task. | What can I do when a request needs approval or fails? |
