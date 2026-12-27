@@ -22,14 +22,11 @@ The hooks block secrets, binary files, and unsafe workflow files.
 
 ## Write and check documentation
 
-Use [Diátaxis](https://diataxis.fr/) to choose the page type.
-Use a tutorial for a lesson and a how-to guide for a task.
-Use an explanation for design decisions and a reference for exact requirements.
-
-- Describe the reasons for a requirement in the [product vision](docs/explanation/product-vision.md).
-- Keep existing IDs when you edit the [requirements](docs/reference/requirements.md).
-- Give each new requirement an ID and an example check.
-- Distinguish proposed behavior from verified capabilities.
+Follow the [documentation style guide](docs/reference/documentation-style-guide.md).
+Start with the [personas](docs/architecture/personas.md) and
+[user journeys](docs/architecture/journeys.md) when you change the design.
+Keep existing IDs. Give each [requirement](docs/architecture/requirements.md)
+a user need and a check.
 
 Install [Vale](https://vale.sh/). CI uses version 3.9.1.
 The `.vale.ini` file selects the [OpenRAE/doc-tools](https://github.com/OpenRAE/doc-tools/tree/v0.1.1) style.
@@ -37,12 +34,21 @@ Run the checks from the repository root. Include each Markdown file you changed.
 
 ```shell
 vale sync
-vale README.md CONTRIBUTING.md docs/explanation/product-vision.md docs/reference/requirements.md
+vale README.md CONTRIBUTING.md docs/architecture/*.md
 ```
 
-For a separate Simplified Technical English check, use the
+For the Simplified Technical English check, use the
 [doc-tools installation guide](https://github.com/OpenRAE/doc-tools/blob/v0.1.1/docs/how-to-install.md).
 Run `tools/ste-lint.sh` from that package with the same file paths.
+
+## Publish documentation
+
+Keep the [documentation index](docs/index.md) current. Use relative links
+to Markdown files inside `docs/`. CI builds the site on pull requests.
+A push to `main` publishes the checked site to
+[GitHub Pages](https://openrae.github.io/raeshield/).
+Keep personas and user journeys in the repository. The site excludes
+those files in [the Pages configuration](docs/_config.yml).
 
 ## Build and test
 

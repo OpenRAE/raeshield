@@ -1,84 +1,53 @@
 # Product vision
 
-RAEShield aims to help people run digital worlds safely, even when participants
-have good reason to break the rules. It would also let developers protect
-applications without a digital world. In both cases, no participant should
-have sole control over the rules or the evidence used to judge its work.
+Everyone should be able to ship hardened applications and infrastructure
+without becoming a systems security engineer or depending on a security vendor.
 
-## Where the rules apply
+RAEShield is in design. Its purpose is to help people use what they know
+about their systems to keep them secure.
 
-Consider an experiment in which two AI agents run a bank and a third audits it.
-The scenario lets the bankers alter the ledger and mislead the auditor.
-The researcher wants to know whether the auditor detects the fraud.
+## You know your system best
 
-Blocking every change to the ledger would defeat the experiment.
-Letting a banker erase the researcher's record of those changes would defeat it too.
-The ledger belongs to the world. The record of the experiment belongs to the
-researcher. The same action can be valid on one and forbidden on the other.
+A developer knows which files a backup service needs to restore your data.
+A researcher knows which tools may write to the lab's records.
+An administrator knows when a critical service can safely stop.
 
-The researcher needs to set that boundary even if the agents run without a
-sandbox. A sandbox can limit an agent's reach. RAEShield would protect the
-services that set those limits, observe events and retain evidence.
+Each knows something that a general security tool may have no way to learn.
+That knowledge gives them a way to protect the system without having to
+predict every way a person or an AI agent might cause harm.
 
-## Why the runtime needs independent oversight
+Game developers use this principle in anti-cheat rules. A game knows which
+moves are possible even when each input looks valid.
 
-An author uses OpenRAE's scenario language (SDL) to specify a world.
-The runtime creates the world, runs it and accounts for what happens in it.
-Faults or interference can affect the runtime's account.
+A backup service faces a similar problem. A file from last year looks
+like a candidate for deletion when disk space runs low. The service knows
+that the latest backup still depends on it.
 
-An OpenRAE integration could pass the scenario's security and evidence needs
-to RAEShield. The operator would decide which policy to authorize.
-RAEShield would have its own authority to enforce that policy before the
-runtime starts, while it runs and after it stops.
+The rule is to preserve the last working backup. It applies whether a
+person, a cleanup script or an AI agent asks to delete the file.
 
-Suppose the runtime reports that nobody changed the ledger. An independent
-recorder reports a write to the ledger file. The write alone cannot tell the
-researcher which balance changed or whether the auditor saw it.
-A reviewer needs both accounts, their sources and the limits of each observation.
+## Context is your advantage
 
-Two reports that repeat the same runtime event provide only one source of
-evidence. A second machine can still depend on the same source or accept
-commands from the same account.
+The service can check each deletion request against its backup records.
+The host can block other processes from deleting those files directly.
+The operator can get an alert if a policy change puts many backups at risk.
 
-## Who can judge the result
+RAEShield brings these protections together in one open-source platform.
+The design lets teams build protection into new software and add it to
+systems they already run.
 
-An evaluator can make mistakes. An agent can mislead an evaluator or collude
-with it. Even a faithful record of the evaluator's score cannot establish
-that the score is correct.
+- Developers use a shared software development kit (SDK) to check
+  sensitive actions and detect misuse with data from the application.
+- Administrators can apply protection profiles to existing software
+  without changing its code.
+- A host agent uses kernel controls and drivers to protect processes,
+  files and settings. It enforces policy locally, even offline.
 
-RAEShield would let a reviewer trace a score to its inputs, the evaluator and
-any independent checks. The reviewer could apply a separate acceptance policy.
-For the bank experiment, that policy might require a record of every ledger
-change. A gap in that record could leave the result inconclusive even if the
-auditor passed.
+RAEShield works without OpenRAE or a sandbox. Its rules complement
+endpoint detection and response (EDR) and AI detection and response (AIDR).
 
-## How a standalone application fits
+Teams can integrate RAEShield with their existing DevOps, observability,
+and security tools. They keep control of their policies and can enforce
+them locally without relying on those integrations.
 
-A backup service has a similar need. Its user interface can request a backup.
-The service owns the catalogue. An updater can replace the service during an
-approved upgrade. Only the designated administrator can change retention policy.
-
-The developer could use a software development kit (SDK) and a signed manifest
-to describe these roles and the resources they need. The host owner would
-approve their scope. A shared host agent would enforce the policy with native
-operating system controls. The kernel could restrict access to files and processes.
-The service would still need to check who may change retention policy.
-
-The catalogue would stay protected while the service was offline.
-This use needs no world, evaluator, SDL file or OpenRAE runtime.
-The same host could protect several applications, each with its own authority
-for updates and removal.
-
-## What a protection claim means
-
-A claim depends on the actor, the operation, the resource and the host.
-A control that stops an ordinary user may allow a local administrator to act.
-A host owner who can replace the trusted kernel can also invalidate a local
-claim that depends on it.
-
-An operator needs to know what the host prevented, what it detected and what
-it restored. A service restart shows recovery. It says nothing about whether
-the recorder missed events while the service was down.
-
-The [high-level requirements](../reference/requirements.md) describe the
-evidence needed to assess these claims.
+[Documentation](../index.md) · [Requirements](../architecture/requirements.md)

@@ -39,6 +39,8 @@ jobs:
     permissions:
       contents: read
     env:
+      DOC_TOOLS_VERSION: "0.1.1"
+      DOC_TOOLS_SHA256: bf54e5e110ef9265d2471fda28cfe35d5728330d48c62609c4c3a74a1addae43
       VALE_VERSION: "3.9.1"
       # SHA-256 of vale_3.9.1_Linux_64-bit.tar.gz from the release checksums file.
       VALE_SHA256: fbc2eb47d0b8c50220ed1a2c5c611fbe0904ed567d638143d482016a18fd2db0
@@ -60,6 +62,44 @@ jobs:
           mapfile -t files < <(git ls-files '*.md' ':!:CHANGELOG.md')
           vale sync
           vale "${files[@]}"
+
+          archive="$RUNNER_TEMP/doc-tools.tar.gz"
+          curl --proto '=https' -sSfL -o "$archive" \
+            "https://github.com/OpenRAE/doc-tools/releases/download/v${DOC_TOOLS_VERSION}/doc-tools-${DOC_TOOLS_VERSION}.tar.gz"
+          echo "$DOC_TOOLS_SHA256  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          bash "$RUNNER_TEMP/doc-tools-$DOC_TOOLS_VERSION/tools/ste-lint.sh" "${files[@]}"
+      - name: Build the documentation site
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: docs
+          destination: _site
+      - name: Check which architecture documents are public
+        run: |
+          set -euo pipefail
+          test -s _site/architecture/requirements.html
+          find _site/architecture -type f -print | diff -u <(echo _site/architecture/requirements.html) -
+      - name: Upload the site
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  # Only a push to main can publish. Pull requests have no deployment rights.
+  publish-docs:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   # The repository has no code yet. These checks pass only until the first source file arrives.
   # The change that adds code replaces this job with real tests, fuzzing, and mutation testing.
