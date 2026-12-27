@@ -20,16 +20,33 @@ pre-commit install
 
 The hooks block secrets, binary files, and unsafe workflow files.
 
-To check the documentation, install [Vale](https://vale.sh/) and run these commands:
+## Write and check documentation
+
+Use [Diátaxis](https://diataxis.fr/) to choose the page type.
+Use a tutorial for a lesson and a how-to guide for a task.
+Use an explanation for design decisions and a reference for exact requirements.
+
+- Describe the reasons for a requirement in the [product vision](docs/explanation/product-vision.md).
+- Keep existing IDs when you edit the [requirements](docs/reference/requirements.md).
+- Give each new requirement an ID and an example check.
+- Distinguish proposed behavior from verified capabilities.
+
+Install [Vale](https://vale.sh/). CI uses version 3.9.1.
+The `.vale.ini` file selects the [OpenRAE/doc-tools](https://github.com/OpenRAE/doc-tools/tree/v0.1.1) style.
+Run the checks from the repository root. Include each Markdown file you changed.
 
 ```shell
 vale sync
-vale README.md CONTRIBUTING.md
+vale README.md CONTRIBUTING.md docs/explanation/product-vision.md docs/reference/requirements.md
 ```
+
+For a separate Simplified Technical English check, use the
+[doc-tools installation guide](https://github.com/OpenRAE/doc-tools/blob/v0.1.1/docs/how-to-install.md).
+Run `tools/ste-lint.sh` from that package with the same file paths.
 
 ## Build and test
 
-raeshield has no source code yet, so there is nothing to build or test.
+RAEShield has no source code yet, so there is nothing to build or test.
 The `.gitignore` file prepares the repository for Rust.
 
 CI runs the checks on each pull request to `dev` or `main`, and again after each merge.
