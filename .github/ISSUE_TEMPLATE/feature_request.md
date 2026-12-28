@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Propose a focused improvement to raeshield
+about: Propose a focused improvement to RAEShield
 title: "[FEATURE] "
 labels: enhancement
 assignees: ''

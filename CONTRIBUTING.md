@@ -20,16 +20,39 @@ pre-commit install
 
 The hooks block secrets, binary files, and unsafe workflow files.
 
-To check the documentation, install [Vale](https://vale.sh/) and run these commands:
+## Write and check documentation
+
+Follow the [documentation style guide](docs/reference/documentation-style-guide.md).
+Start with the [personas](docs/architecture/personas.md) and
+[user journeys](docs/architecture/journeys.md) when you change the design.
+Keep existing IDs. Give each [requirement](docs/architecture/requirements.md)
+a user need and a check.
+
+Install [Vale](https://vale.sh/). CI uses version 3.9.1.
+The `.vale.ini` file selects the [OpenRAE/doc-tools](https://github.com/OpenRAE/doc-tools/tree/v0.1.1) style.
+Run the checks from the repository root. Include each Markdown file you changed.
 
 ```shell
 vale sync
-vale README.md CONTRIBUTING.md
+vale README.md CONTRIBUTING.md docs/architecture/*.md
 ```
+
+For the Simplified Technical English check, use the
+[doc-tools installation guide](https://github.com/OpenRAE/doc-tools/blob/v0.1.1/docs/how-to-install.md).
+Run `tools/ste-lint.sh` from that package with the same file paths.
+
+## Publish documentation
+
+Keep the [documentation index](docs/index.md) current. Use relative links
+to Markdown files inside `docs/`. CI builds the site on pull requests.
+A push to `main` publishes the checked site to
+[GitHub Pages](https://openrae.github.io/raeshield/).
+The [Pages configuration](docs/_config.yml) keeps personas, journeys and
+[scope](docs/architecture/scope.md) off the site.
 
 ## Build and test
 
-raeshield has no source code yet, so there is nothing to build or test.
+RAEShield has no source code yet, so there is nothing to build or test.
 The `.gitignore` file prepares the repository for Rust.
 
 CI runs the checks on each pull request to `dev` or `main`, and again after each merge.

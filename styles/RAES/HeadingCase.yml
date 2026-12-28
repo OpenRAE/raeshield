@@ -16,7 +16,7 @@ exceptions:
   - OpenRAE
   - OpenSSF
   - PyPI
-  - raeshield
+  - RAEShield
   - Python
   - Release
   - Please
@@ -27,6 +27,7 @@ exceptions:
   - Vale
   # Acronyms, requirement and finding IDs, and proper nouns used in headings.
   - '(?-i:[A-Z]{2,}(?:-[A-Z0-9]+)+)'
+  - '(?-i:J[0-9]{2})'
   - '(?-i:FM\d)'
   # Canonical assurance level names. tools/check_assurance_policy.py requires them verbatim.
   - '(?-i:FM0 Structural)'

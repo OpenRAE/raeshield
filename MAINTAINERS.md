@@ -1,7 +1,7 @@
 # Project maintainers
 
 This reference identifies the project owner and reporting routes.
-raeshield currently has one maintainer:
+RAEShield currently has one maintainer:
 
 | Maintainer | Role | Access |
 | --- | --- | --- |

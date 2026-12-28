@@ -1,0 +1,15 @@
+title: RAEShield
+description: Application protection design and requirements
+repository: OpenRAE/raeshield
+url: https://openrae.github.io
+baseurl: /raeshield
+theme: jekyll-theme-slate
+plugins:
+  - jekyll-relative-links
+# Keep working material in the repository. Only requirements go on Pages from architecture.
+exclude:
+  - architecture/personas.md
+  - architecture/journeys.md
+  - architecture/scope.md
+optional_front_matter:
+  remove_originals: true

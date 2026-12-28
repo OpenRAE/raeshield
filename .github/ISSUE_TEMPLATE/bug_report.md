@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a reproducible problem in raeshield
+about: Report a reproducible problem in RAEShield
 title: "[BUG] "
 labels: bug
 assignees: ''
@@ -26,6 +26,6 @@ assignees: ''
 
 ## Environment
 
-- raeshield version:
+- RAEShield version:
 - Commit:
 - OS:

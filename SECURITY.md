@@ -28,12 +28,12 @@ Remove live credentials and private data from examples and logs.
 
 These areas are in scope:
 
-- the raeshield source code
-- the raeshield releases
+- the RAEShield source code
+- the RAEShield releases
 - the repository workflows and configuration
 
 Report a problem in a dependency to the project that owns the dependency.
-If the problem affects raeshield, also report it here.
+If the problem affects RAEShield, also report it here.
 
 ## Response
 
