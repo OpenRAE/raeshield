@@ -9,6 +9,7 @@ workflow:
   policy_command: pre-commit run --all-files
   lint_command: pre-commit run
   base_branch: dev
+  commit_signoff: true
   codex_review:
     pre_push_cap: 1
 sonarcloud:
